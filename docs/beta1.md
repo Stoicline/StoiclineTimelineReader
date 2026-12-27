@@ -10,7 +10,7 @@ Windows 请在原生 x64 机器上安装 Python 3.13 x64 及 py 启动器，使�
 
     powershell -NoProfile -File .\packaging\build-windows.ps1
 
-脚本在源码旁的独立 StoicBuild 时间戳目录安装隔离环境、跑单测、构建、运行合成视频一致性和取消测试，压缩整个 dist/StoiclineTimelineReader，输出 SHA-256。成功后清理本次构建环境。失败时保留现场。尚未在 Windows 执行，须另验 WebView2、长路径、进程管道、中文选片和导出，不能把源码包作为 Windows 玩家版。
+脚本在源码旁的独立 StoicBuild 时间戳目录安装隔离环境、跑单测、构建、运行合成视频一致性和取消测试，压缩整个 dist/StoiclineTimelineReader，输出 SHA-256。成功后清理本次构建环境。失败时保留现场。已通过 Windows x64 Actions 构建和冒烟测试，须另验 WebView2、超长路径、中文选片和导出，不能把源码包作为 Windows 玩家版。
 
 macOS Apple 芯片使用本机 ARM64 Python 3.14，从根目录执行下列命令。中间产物放在未同步的临时目录，防止文件同步系统添加的扩展属性妨碍签名。
 

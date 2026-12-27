@@ -13,3 +13,5 @@ results*/
 dist/
 validation/
 manual-tests/
+
+release/
