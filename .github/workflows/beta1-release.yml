@@ -1,0 +1,82 @@
+name: Beta 1 prerelease
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/beta1-release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: beta1-release
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          architecture: arm64
+      - name: Build and verify Apple Silicon player
+        run: |
+          set -euo pipefail
+          export STOIC_DIST="$RUNNER_TEMP/build"
+          python -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install --no-cache-dir -r packaging/requirements.txt
+          python -m unittest discover
+          python packaging/build.py
+          bash packaging/release-mac.sh
+          mkdir release
+          cp "$STOIC_DIST"/*.zip release/
+          ditto -x -k release/*.zip "$RUNNER_TEMP/check"
+          app=$(find "$RUNNER_TEMP/check" -name StoiclineTimelineReader.app -type d | head -1)
+          codesign --verify --deep --strict "$app"
+          exe="$app/Contents/MacOS/StoiclineTimelineReader"
+          lipo -verify_arch arm64 "$exe"
+          python packaging/smoke.py "$exe"
+          shasum -a 256 release/*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-beta1
+          path: release/*.zip
+          compression-level: 0
+          retention-days: 2
+  publish:
+    needs: mac
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-beta1
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52074171164
+          name: StoiclineTimelineReader-Windows-x64
+          path: release
+      - name: Verify and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release
+          echo '1f44dde05e999f56f3ab5341580293c9a45e2f0765b8b8af6db2ced7a783c099  StoiclineTimelineReader-V1.6-Beta1-Windows-x64.zip' | sha256sum -c -
+          sha256sum StoiclineTimelineReader-V1.6-Beta1-{Windows-x64,macOS-arm64}.zip | tee SHA256SUMS
+          (cat ../docs/release-beta1.md; echo; echo '```'; cat SHA256SUMS; echo '```') > notes.md
+          tag=v1.6.0-beta.1
+          gh release create "$tag" --target "$GITHUB_SHA" --title 'StoiclineTimelineReader V1.6 Beta 1' --prerelease --latest=false --notes-file notes.md *.zip SHA256SUMS
+          gh release view "$tag" --json url,isPrerelease,isDraft,assets
+          gh release download "$tag" --dir verify
+          cd verify
+          sha256sum -c ../SHA256SUMS
