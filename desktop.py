@@ -70,10 +70,29 @@ def worker():
     try:
         print('[worker] started', file=sys.stderr, flush=True)
 
-        from stoiclinetimelinereader.cli import main
+                import faulthandler
 
-        sys.argv.pop(1)
-        result = main()
+        faulthandler.enable(file=sys.stderr)
+        faulthandler.dump_traceback_later(
+            15, repeat=False, file=sys.stderr
+        )
+
+        try:
+            print('[worker] importing CLI', file=sys.stderr, flush=True)
+
+            from stoiclinetimelinereader.cli import main
+
+            print('[worker] CLI imported', file=sys.stderr, flush=True)
+
+            sys.argv.pop(1)
+
+            print('[worker] entering main', file=sys.stderr, flush=True)
+
+            result = main()
+
+            print('[worker] main returned', file=sys.stderr, flush=True)
+        finally:
+            faulthandler.cancel_dump_traceback_later()
 
         print(
             '[worker] finished',
