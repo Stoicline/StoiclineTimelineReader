@@ -34,8 +34,40 @@ with tempfile.TemporaryDirectory(dir=root) as d:
                 child=review.active
                 assert review.stop()
                 assert child.wait(timeout=5) is not None
-            th.join(300)
-            assert not th.is_alive() and review.active is None
+            
+            th.join(60 if video == invalid else 300)
+
+            if th.is_alive() or review.active is not None:
+                child = review.active
+
+                print(
+                    f'SMOKE TIMEOUT: {key}, '
+                    f'thread_alive={th.is_alive()}, '
+                    f'child_pid={child.pid if child else None}',
+                    flush=True
+                )
+
+                review.stop()
+                th.join(15)
+
+                log = review.folder(key).parent / 'analysis.log'
+
+                if log.exists():
+                    print(
+                        log.read_text(
+                            encoding='utf8',
+                            errors='replace'
+                        )[-4000:],
+                        flush=True
+                    )
+
+                raise AssertionError(
+                    f'Worker did not exit: {key}'
+                )
+
+            assert not th.is_alive()
+            assert review.active is None
+
         print(key,review.job['message'][:32],flush=True)
         return review.folder(key)
     bad=analyze(invalid,'run-1')
