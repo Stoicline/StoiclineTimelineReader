@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stoiclinetimelinereader"
+version = "1.6.0"
+requires-python = ">=3.11"
+dependencies = ["av>=14", "opencv-python>=4.10", "numpy>=1.26"]
+
+[project.scripts]
+stoiclinetimelinereader = "stoiclinetimelinereader.cli:main"
+
+[tool.setuptools]
+packages = ["stoiclinetimelinereader"]
+
+[tool.setuptools.package-data]
+stoiclinetimelinereader = ["glyphs.npz","text.npz","numbers.npz","markers.npz"]

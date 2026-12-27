@@ -1,0 +1,1 @@
+当前工作目录为 StoiclineTimelineReader。桌面和命令行共用本地识别引擎。

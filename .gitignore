@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.egg-info/
+build/
+results*/
+*.mp4
+*.mkv
+*.mov
+
+.DS_Store
+*.log
+*.zip
+dist/
+validation/
+manual-tests/
