@@ -72,6 +72,13 @@ def read(bar,digit,scale):
 def extended(image,box):
     """Measure a possible eleventh segment without changing the event detector."""
     x,y,r,b=box
+    from .rail_slots import measure
+    rail=measure(image,box)
+    if rail and (rail['fill'] or 0)>10 and rail['capacity']>10:
+        pitch=rail['pitch']*240/(r-x)
+        if 21<pitch<25:
+            return dict(value=rail['fill'],pitch=pitch,offset=0.,
+                        capacity=rail['capacity'],end=rail['fill']*pitch)
     right=r+round((r-x)*.2)
     if x<0 or y<0 or b>len(image) or right>image.shape[1] or r-x<100 or b-y<5:
         return None
@@ -111,7 +118,7 @@ def calibrate_pair(event,reading):
     if after is None or not 0<after<9.5 or 'persistent' not in event.get('detection_evidence',[]):
         return
     pitch=reading['pitch']
-    if not 21<pitch<25 or reading['end']>pitch*11.22+reading['offset']:
+    if not 21<pitch<25 or reading['end']>pitch*reading.get('capacity',11.22)+reading['offset']:
         return
     event['extended_rail']=dict(reading,original_before=10.,original_after=after)
     # Keep the measured difference independent of the estimated divider origin.

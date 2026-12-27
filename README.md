@@ -26,3 +26,13 @@ python -m unittest discover
 [玩家说明](packaging/玩家说明.txt) · [桌面构建与反馈格式](docs/beta1.md)
 
 仅在本机分析，不调用在线 AI。反馈包由玩家自行导出，不会自动发送。分享前请检查截图或自选片段中的个人信息。此仓库不包含开发录像和私人复核记录。
+
+## Stoic TLReader 开发版
+
+桌面及网页显示名改为 Stoic TLReader。仓库、模块、应用文件名和旧用户数据路径继续使用兼容名称。已发布 Beta 1 不会自动升级。
+
+- 播放时跟随视频位置，高亮当前事件。开启「到达事件暂停」后按空格恢复。拖动、滚动或编辑时避免抢焦点。编辑框内 Enter 保存，空格用于输入。
+- CSV 优先看 axis_time 和 axis_time_source。实读保留原读数，推断只显示整秒，原始 game_remaining_time 和视频时间保留用于诊断。不同场次、暂停和遮挡边界不跨越插值。
+- skill_cost 优先采用人工修订，否则采用释放前同槽卡面或零费标记。费用待核时查看原片。原有 estimated_actual_cost 为旧费用条估算或人工值。rail_capacity 为槽几何观测，不确定时为空。
+- 可选在线导入通过 `python -m pip install -e '.[online]'` 安装，桌面构建已包含依赖。仅导入有权使用的公开录像，不提供账号、付费或 DRM 绕过。在线请求会访问对应视频站点。请勿粘贴不可信的链接和带密钥的代理地址。本地文件分析不需要网络。
+- 测试使用 `python -m unittest discover` 和 `node tests/player.cjs`。Node 仅用于开发测试。

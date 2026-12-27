@@ -41,4 +41,12 @@ def measure(image,box):
     units=end/pitch
     capacity=round(units*2)/2
     if abs(units-capacity)>.16:return None
-    return dict(capacity=capacity,pitch=round(float(pitch),3),end=end)
+    # Measure only the connected fill. A bright spot after a long gap
+    # cannot add a whole slot. Keep negative observations on the signed path.
+    bright=(blue[:end]>140)&(green[:end]>100)&(blue[:end]>red[:end]*1.35)
+    runs=np.flatnonzero(np.convolve(bright.astype(int),np.ones(gap),'valid')==0)
+    tip=int(runs[0]) if len(runs) else end
+    fill=None
+    if tip>0 and not bright[tip:].any():
+        fill=capacity if tip==end else round(float(tip/pitch),2)
+    return dict(capacity=capacity,pitch=round(float(pitch),3),end=end,fill=fill)

@@ -105,7 +105,7 @@ function render(id){
  show(Math.max(0,items.findIndex(e=>e.event_id===id)))
 }
 function move(i){if(items[i]&&allow())show(i)}
-function show(i,draft=null){
+function show(i,draft=null,following=false){
  current=draft||items[i];dirty=!!draft;text('notice','');text('saveMsg','');$('thumbs').replaceChildren()
  for(const n of ['save','result','note','jump','before','after','play'])$(n).disabled=!current
  $('prev').disabled=!i;$('next').disabled=i>=items.length-1
@@ -122,7 +122,7 @@ function show(i,draft=null){
  if(!e){text('title','没有符合条件的事件');for(const n of ['facts','signals','time'])text(n,'');return}
  if(draft){v.pause();text('title','补录释放');text('time','');text('facts','请核对视频秒数和场次');text('signals','');return}
  for(const b of $('list').children)b.classList.remove('current')
- const b=$('list').children[i];b.classList.add('current');if(b.offsetTop<$('list').scrollTop+$('list').offsetTop||b.offsetTop+b.offsetHeight>$('list').scrollTop+$('list').offsetTop+$('list').clientHeight)$('list').scrollTop=b.offsetTop-$('list').offsetTop
+ const b=$('list').children[i];b.classList.add('current');if(!following&&(b.offsetTop<$('list').scrollTop+$('list').offsetTop||b.offsetTop+b.offsetHeight>$('list').scrollTop+$('list').offsetTop+$('list').clientHeight))$('list').scrollTop=b.offsetTop-$('list').offsetTop
  text('title','第 '+e.battle_id+' 场　事件 #'+e.event_id);text('time',(e.axis_time||'未知')+' · '+({observed:'实读',inferred:'推断',manually_corrected:'人工',unknown:'未知'}[e.axis_time_source]||'未知'))
  text('facts','视频 '+e.video_timestamp.toFixed(3)+' s　实际费用 '+(e.cost_before??'?')+' → '+(e.cost_after??'?')+'　净下降 '+(e.observed_net_drop??'?')+'　'+(e.cost_source==='manually_corrected'?'人工扣费 ':'估计扣费 ')+(e.estimated_actual_cost??'?')+'　卡面标价 '+(e.displayed_skill_cost??'?'))
  const raw=e.initial_prediction
@@ -143,7 +143,7 @@ function show(i,draft=null){
  text('signals',(e.shared_debit?'同一扣费区间内存在多次释放，净下降不能分摊。 ':'')+(changed?'原始证据　':'')+detail+(rotationOnly(e)?reason:'')+(e.extended_rail?'按分隔线校正延伸费用条。 ':'')+(e.observed_clock&&e.time_source==='inferred'?'原整秒读数 '+e.observed_clock+'。 ':'')+(rotationOnly(e)?'仅观察到卡片轮换，尚无独立释放证据。 ':'')+(e.legacy_review?'旧版意见「'+e.legacy_review+'」 · ':'')+e.event_type+'　·　'+e.detection_evidence.join(' / ')+(e.cost_confidence!=null?'　费用评分 '+e.cost_confidence:''))
  if(e.screenshot_paths.length)v.poster='image/'+key+'/'+e.screenshot_paths[Math.floor(e.screenshot_paths.length/2)].split('/').pop()
  for(const p of e.screenshot_paths){let img=new Image();img.src='image/'+key+'/'+p.split('/').pop();img.alt=p;img.onclick=()=>{$('zoom').firstElementChild.src=img.src;$('zoom').showModal()};$('thumbs').append(img)}
- seek(e.video_timestamp)
+ if(!following)seek(e.video_timestamp)
 }
 function seek(t){if(v.hidden)return;v.pause();v.currentTime=Math.max(0,t)}
 v.onloadedmetadata=()=>{if(current)seek(current.video_timestamp)}
@@ -236,7 +236,11 @@ function syncPlayer(){
  const t=v.currentTime
  const hit=$('autostop').checked&&!v.paused&&crossed(items,lastPTS,t)
  lastPTS=t
- if(hit){v.pause();lastPTS=hit.video_timestamp;v.currentTime=lastPTS}
+ if(hit){
+   v.pause();lastPTS=hit.video_timestamp;v.currentTime=lastPTS
+   if(!dirty&&!busy&&!loading&&!$('editor').contains(document.activeElement))show(items.indexOf(hit),null,true)
+   else text('notice','已暂停在另一事件，当前编辑内容仍保留，请核对事件编号')
+ }
  let row=null
  for(const e of items)if(e.video_timestamp<=lastPTS&&(!row||row.video_timestamp<e.video_timestamp))row=e
  const el=row?$('list').children[items.indexOf(row)]:null

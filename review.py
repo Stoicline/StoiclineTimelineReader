@@ -208,14 +208,20 @@ def cache_files():
 def import_video(body,key):
     import online,shutil
     directory=DATA.parent/'online-cache'/key
+    created=False
     try:
         cache_files()
         directory.mkdir(parents=True)
+        created=True
         path=online.download(body,directory,job)
     except Exception as exc:
-        shutil.rmtree(directory,ignore_errors=True)
+        if created:shutil.rmtree(directory,ignore_errors=True)
         with lock:
             job.update(running=False,done=None,message='下载已取消' if job.get('cancel') else '下载失败，请检查公开权限、代理与磁盘空间。'+str(exc)[:160])
+        return
+    if job.get('cancel') or shutdown:
+        shutil.rmtree(directory,ignore_errors=True)
+        with lock:job.update(running=False,done=None,message='下载已取消')
         return
     job['message']='下载完成，正在分析'
     analyze(path,key)

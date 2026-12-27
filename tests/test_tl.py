@@ -34,7 +34,9 @@ class Reader(unittest.TestCase):
             a=np.zeros((12,300,3),np.uint8)
             for x in range(0,int(n*20),20):
                 a[:,x:min(x+18,int(n*20))]=(240,170,30)
-            self.assertEqual(measure(a,(0,0,200,12))['capacity'],n)
+            rail=measure(a,(0,0,200,12))
+            self.assertEqual(rail['capacity'],n)
+            self.assertEqual(rail['fill'],n)
 
     def test_links(self):
         self.assertTrue(online.normalize('BV1234567890').startswith('https://www.bilibili.com/'))

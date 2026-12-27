@@ -31,7 +31,7 @@ def options(body):
         raise ValueError('代理应为 HTTP、HTTPS 或 SOCKS5 地址')
     return dict(quiet=True,no_warnings=True,noplaylist=True,cachedir=False,
                 retries=1,socket_timeout=12,proxy=proxy,fixup='never',
-                allowed_extractors=['BiliBili','BiliBiliShortURL','Generic'])
+                noprogress=True,allowed_extractors=['BiliBili','Generic'])
 
 def preview(body):
     import yt_dlp
@@ -57,6 +57,7 @@ def download(body,folder,job):
     import yt_dlp
     code=body['format']
     if not re.fullmatch(r'[\w.-]+',code):raise ValueError('请选择清晰度')
+    if job.get('cancel'):raise InterruptedError('已取消')
     path=folder/'video.mp4'
     def progress(d):
         if job.get('cancel'):raise InterruptedError('已取消')
