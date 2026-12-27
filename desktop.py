@@ -5,26 +5,90 @@ import threading
 from pathlib import Path
 
 
+
 def worker():
-    # Windows windowed applications have no Python standard streams by default.
-    stdin,stderr=0,2
-    if os.name=='nt' and getattr(sys,'frozen',False):
-        import ctypes,msvcrt
-        std=ctypes.WinDLL('kernel32').GetStdHandle
-        std.restype=ctypes.c_void_p
-        stdin=msvcrt.open_osfhandle(std(-10),os.O_RDONLY|os.O_BINARY)
-        stderr=msvcrt.open_osfhandle(std(-12),os.O_WRONLY|os.O_BINARY)
-    sys.stderr=os.fdopen(stderr,'w',encoding='utf8',buffering=1,closefd=False)
-    sys.stdout=open(os.devnull,'w')
+    import traceback
+
+    # 优先使用 Python 已初始化的标准流。
+    if sys.stdin is None or sys.stderr is None:
+        if os.name == 'nt':
+            import ctypes
+            import msvcrt
+
+            kernel32 = ctypes.WinDLL(
+                'kernel32', use_last_error=True
+            )
+            get_handle = kernel32.GetStdHandle
+            get_handle.argtypes = [ctypes.c_uint32]
+            get_handle.restype = ctypes.c_void_p
+
+            def open_stream(number, flags, mode):
+                handle = get_handle(number & 0xffffffff)
+                if handle in (
+                    None, 0, ctypes.c_void_p(-1).value
+                ):
+                    raise OSError('Invalid standard handle')
+
+                fd = msvcrt.open_osfhandle(handle, flags)
+                return os.fdopen(
+                    fd, mode,
+                    encoding='utf8',
+                    buffering=1
+                )
+
+            if sys.stdin is None:
+                sys.stdin = open_stream(
+                    -10, os.O_RDONLY | os.O_BINARY, 'r'
+                )
+
+            if sys.stderr is None:
+                sys.stderr = open_stream(
+                    -12, os.O_WRONLY | os.O_BINARY, 'w'
+                )
+
+    if sys.stderr is None or sys.stdin is None:
+        return 1
+
+    sys.stderr.reconfigure(
+        encoding='utf8',
+        errors='replace',
+        line_buffering=True
+    )
+    sys.stdout = open(os.devnull, 'w')
+
     def watch_parent():
         try:
-            os.read(stdin,1)
+            os.read(sys.stdin.fileno(), 1)
         finally:
             os._exit(130)
-    threading.Thread(target=watch_parent,daemon=True).start()
-    from stoiclinetimelinereader.cli import main
-    sys.argv.pop(1)
-    return main()
+
+    threading.Thread(
+        target=watch_parent,
+        daemon=True
+    ).start()
+
+    try:
+        print('[worker] started', file=sys.stderr, flush=True)
+
+        from stoiclinetimelinereader.cli import main
+
+        sys.argv.pop(1)
+        result = main()
+
+        print(
+            '[worker] finished',
+            file=sys.stderr,
+            flush=True
+        )
+        return result
+
+    except Exception:
+        traceback.print_exc(file=sys.stderr)
+        return 1
+
+    finally:
+        sys.stderr.flush()
+
 
 
 def acquire(directory):
