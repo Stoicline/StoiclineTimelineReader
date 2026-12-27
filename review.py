@@ -197,6 +197,35 @@ def choose():
     return result.stdout.strip()
 
 
+streams=set()
+def cache_files():
+    root=DATA.parent/'online-cache'
+    if root.is_symlink():
+        raise ValueError('缓存目录异常')
+    return [p for p in root.glob('run-*/video.mp4') if not p.is_symlink() and not p.parent.is_symlink()
+            and re.fullmatch('run-[0-9-]+',p.parent.name) and p.is_file()]
+
+def import_video(body,key):
+    import online,shutil
+    directory=DATA.parent/'online-cache'/key
+    try:
+        cache_files()
+        directory.mkdir(parents=True)
+        path=online.download(body,directory,job)
+    except Exception as exc:
+        shutil.rmtree(directory,ignore_errors=True)
+        with lock:
+            job.update(running=False,done=None,message='下载已取消' if job.get('cancel') else '下载失败，请检查公开权限、代理与磁盘空间。'+str(exc)[:160])
+        return
+    job['message']='下载完成，正在分析'
+    analyze(path,key)
+    if body.get('auto') and job.get('done')==key:
+        with lock:
+            if not streams and path in cache_files():
+                path.unlink(missing_ok=True)
+                job['message']='分析完成，已移除缓存录像，仅保留结果与截图'
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -250,6 +279,24 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0<n<=32768:
                     return self.send_error(413)
                 body=json.loads(self.rfile.read(n))
+                if route==['preview']:
+                    import online
+                    return self.reply(online.preview(body))
+                if route==['download']:
+                    with lock:
+                        if shutdown or job['running']:raise ValueError('已有任务')
+                        key=datetime.now().strftime('run-%Y%m%d-%H%M%S-%f')
+                        job.update(running=True,cancel=False,done=None,message='正在连接视频源')
+                        threading.Thread(target=import_video,args=(body,key),daemon=True).start()
+                    return self.reply(key)
+                if route==['cache']:
+                    with lock:
+                        files=cache_files()
+                        if body.get('clear'):
+                            if streams or job['running']:raise ValueError('请等待播放器或任务释放文件后重试')
+                            for file in files:file.unlink(missing_ok=True)
+                            files=[]
+                        return self.reply(sum(p.stat().st_size for p in files))
                 if route==['cancel']:
                     return self.reply(stop())
                 if route==['clean']:
@@ -301,7 +348,10 @@ class Handler(BaseHTTPRequestHandler):
             if action=='result':
                 return self.reply(dict(revisions.view(dest,DATA,key),video=source(key).is_file()))
             if action=='video':
-                return self.stream(source(key))
+                with lock:streams.add(self)
+                try:return self.stream(source(key))
+                finally:
+                    with lock:streams.discard(self)
             if action=='image' and re.fullmatch(r'[0-9.]+\.jpg',route[2]):
                 return self.reply((dest/'evidence'/route[2]).read_bytes(),'image/jpeg')
             if action=='original' and route[2]=='events.json':
@@ -320,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         url=f'http://127.0.0.1:{server.server_port}'+TOKEN
-        print('StoiclineTimelineReader 本地复核 · 按 Ctrl+C 关闭服务\n'+url,flush=True)
+        print('Stoic TLReader 本地复核 · 按 Ctrl+C 关闭服务\n'+url,flush=True)
         if '--no-browser' not in sys.argv:
             webbrowser.open(url)
         try:

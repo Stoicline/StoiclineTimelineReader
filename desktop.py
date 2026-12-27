@@ -117,6 +117,12 @@ def run():
 if __name__=='__main__':
     import multiprocessing
     multiprocessing.freeze_support()
+    if sys.argv[1:2]==['--check-online']:
+        import online, yt_dlp
+        with yt_dlp.YoutubeDL(online.options({})) as downloader:
+            if not {'BiliBili','Generic'} <= set(downloader._ies):
+                sys.exit(1)
+        sys.exit(0)
     if sys.argv[1:2]==['--worker']:
         sys.exit(worker())
     run()

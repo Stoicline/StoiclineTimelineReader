@@ -6,8 +6,8 @@ import json
 import platform
 import re
 
-VERSION='StoiclineTimelineReader V1.6 Beta 1'
-EVENT_FIELDS=set(('event_id battle_id video_timestamp skill_slot state event_type timestamp_source game_remaining_time '
+VERSION='Stoic TLReader V1.6 Beta 1'
+EVENT_FIELDS=set(('skill_cost skill_cost_source cost_review_required rail_capacity axis_time axis_time_source event_id battle_id video_timestamp skill_slot state event_type timestamp_source game_remaining_time '
     'time_source cost_before cost_after observed_net_drop estimated_actual_cost estimated_skill_cost '
     'displayed_skill_cost cost_source cost_confidence review_required reviewed confidence_score '
     'game_time_score operation_state review_reason detection_evidence shared_debit').split())

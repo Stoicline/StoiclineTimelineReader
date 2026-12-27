@@ -1,15 +1,18 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StoiclineTimelineReader · 人工复核</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stoic TLReader · 人工复核</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff3f8;color:#16263b;font:14px system-ui,sans-serif}main,header div{max-width:1480px;margin:auto;padding:0 4vw}header{background:#12243e;color:white}header div,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div{height:64px}b.brand{font:italic 800 23px system-ui;letter-spacing:-1px}header i{color:#55d5fb}small,.muted{color:#65758c;font-size:12px}header small{margin-left:auto;color:#89e5ce}.panel{background:white;border:1px solid #dce4ed;border-radius:14px;padding:18px;min-width:0}input,select,button,a{color:inherit;font:inherit;border:1px solid #d6dfeb;border-radius:8px;padding:9px 12px;background:white;min-width:0}button,a,select{cursor:pointer}button:hover,a:hover{border-color:#4d83ca}button:disabled{opacity:.45;cursor:default}.primary,.active{background:#1163c9;border-color:#1163c9;color:white}a{text-decoration:none}#path,#note{flex:1;min-width:180px}.top{margin:22px 0 15px}.grid{display:grid;grid-template-columns:minmax(340px,37%) 1fr;gap:16px}h2{font-size:17px;margin:0 auto 0 0}#records{width:100%;margin:14px 0 10px}#list{height:clamp(310px,55vh,690px);overflow:auto;margin-top:10px}.event{display:grid;width:100%;grid-template-columns:1.1fr 1fr 1fr 1fr;align-items:center;border:1px solid transparent;border-bottom-color:#eff3f8;border-radius:6px;text-align:left;padding:13px 6px;font-size:13px;font-variant-numeric:tabular-nums}.current{background:#e8f2ff;color:#0959b8;border-color:#96beed}.event span:last-child{text-align:right}.warn{color:#b7650b}.good{color:#007e68}.tabs button{font-size:13px;padding:6px 9px}.tabs{gap:6px}.media{background:#101b2b;color:#a7b9d1;aspect-ratio:16/9;border-radius:10px;display:grid;place-items:center;margin:14px 0;overflow:hidden}.media>*{grid-area:1/1;width:100%;height:100%;object-fit:contain;text-align:center;min-height:0;max-height:55vh}.media span{height:auto}#thumbs img{width:24%;cursor:zoom-in;border-radius:6px;border:2px solid transparent}#thumbs img:hover{border-color:#2485df}#thumbs{margin:10px 0}#facts{line-height:2;font-variant-numeric:tabular-nums}#signals,#where{overflow-wrap:anywhere;line-height:1.8;margin:6px 0 14px}#status{margin-top:8px}#status:empty{display:none}footer{padding:18px 0 32px}footer a{font-size:13px}dialog{border:0;background:#101b2b;border-radius:10px;max-width:98vw;padding:6px}dialog img{display:block;max-width:94vw;max-height:88vh}dialog::backdrop{background:#061224bf}#saveMsg{color:#007e68}#info{margin-bottom:12px}#time{font-variant-numeric:tabular-nums;color:#105aaa}#error{color:#a43821;overflow-wrap:anywhere}@media(max-width:860px){.grid{grid-template-columns:1fr}#list{height:220px}.panel{padding:12px}}
-label{display:grid;gap:4px;color:#41536a;font-size:12px}label input,label select{font-size:14px;color:#142940;width:100%}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}.event{grid-template-columns:1.45fr .94fr .82fr 1fr}.event span:first-child{display:grid;gap:3px}.muted{line-height:1.6}.danger{color:#a13735}#battle{max-width:115px}#filters button{padding:5px 7px}#editor{border-top:1px solid #dce4ed;padding-top:12px}#notice{color:#9c361b}#saveMsg{font-size:13px}#time{font-size:18px}#facts{font-size:13px}.row button{white-space:nowrap}#list{height:60vh}@media(max-width:860px){#list{height:210px}}</style>
-<header><div><b class="brand">Stoic<i>Axis</i></b>　人工复核 <small>● 本地运行　V1.6 Beta 1</small></div></header>
+label{display:grid;gap:4px;color:#41536a;font-size:12px}label input,label select{font-size:14px;color:#142940;width:100%}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0}.event{grid-template-columns:1.45fr .94fr .82fr 1fr}.event span:first-child{display:grid;gap:3px}.muted{line-height:1.6}.danger{color:#a13735}#battle{max-width:115px}#filters button{padding:5px 7px}#editor{border-top:1px solid #dce4ed;padding-top:12px}#notice{color:#9c361b}#saveMsg{font-size:13px}#time{font-size:18px}#facts{font-size:13px}.row button{white-space:nowrap}#list{height:60vh}@media(max-width:860px){#list{height:210px}}.event.playing{box-shadow:inset 5px 0 #00acc1;background:#d9f6ff;color:#123}</style>
+<header><div><b class="brand">Stoic <i>TLReader</i></b>　人工复核 <small>● 本地运行　V1.6 Beta 1</small></div></header>
 <main>
-<section class="panel top"><div class="row"><button id="choose">选择录像</button><input id="path" aria-label="录像路径" placeholder="或粘贴本机视频的完整路径"><button id="start" class="primary">开始分析</button><button id="cancel" disabled>取消分析</button><button id="clean">清理缓存</button></div><div id="status" role="status"></div><div id="exportMsg" role="status"></div><div id="error" role="alert"></div></section>
+<section class="panel top"><div class="row"><button id="choose">选择录像</button><input id="path" aria-label="录像路径" placeholder="或粘贴本机视频的完整路径"><button id="start" class="primary">开始分析</button><button id="cancel" disabled>取消任务</button><button id="clean">清理缓存</button></div><details><summary>在线视频 · BV 号 / B站 / MP4</summary>
+<div class="row"><input id="url" placeholder="公开链接或 BV 号"><input id="proxy" placeholder="可选代理"><button id="preview">解析链接</button></div>
+<div id="infoWeb"></div><div class="row"><select id="quality"></select><button id="fetchMovie" disabled>下载并分析</button><label><input id="autoDelete" type="checkbox">分析后删除下载录像（无法回放）</label>
+<button id="space">缓存大小</button><button id="purge">清除下载缓存</button></div></details><div id="status" role="status"></div><div id="exportMsg" role="status"></div><div id="error" role="alert"></div></section>
 <div class="grid">
 <section class="panel"><div class="row"><h2>技能轴</h2><small>↑ ↓ 切换事件</small></div><select id="records" aria-label="分析记录"></select><div class="row"><select id="battle" aria-label="场次筛选"></select><button id="add">＋ 补录释放</button><button id="undo">撤销保存</button></div><div id="info" class="muted"></div>
-<div class="row tabs" id="filters"></div><div class="event muted"><span>游戏剩余</span><span>槽位</span><span>扣费</span><span>状态</span></div><div id="list"></div></section>
+<div class="row tabs" id="filters"></div><div class="event muted"><span>游戏剩余</span><span>槽位</span><span>技能费</span><span>状态</span></div><div id="list"></div></section>
 <section class="panel"><div class="row"><h2 id="title">事件详情</h2><strong id="time"></strong><button id="prev">上一条</button><button id="next">下一条</button></div>
-<div class="media"><span id="hint">选择录像或历史记录</span><video id="player" controls playsinline preload="auto" hidden></video></div>
+<div class="row"><label><input type="checkbox" id="autostop">到达事件暂停</label><label>倍速<select id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select></label> 空格播放 · Enter 保存</div><div class="media"><span id="hint">选择录像或历史记录</span><video id="player" controls playsinline preload="auto" hidden></video></div>
 <div class="row"><button id="jump">回到事件</button><button id="before">− 0.1 秒</button><button id="after">+ 0.1 秒</button><button id="play">提前 1 秒回放</button></div>
 <div id="thumbs" class="row"></div><div id="facts"></div><div id="origin" class="muted"></div><div id="nearby" class="row"></div><div id="signals" class="muted"></div>
 <div id="editor">
@@ -17,7 +20,7 @@ label{display:grid;gap:4px;color:#41536a;font-size:12px}label input,label select
 <label>判断<select id="result"><option value="CAST_CONFIRMED">实际释放</option><option value="UNCERTAIN">待复核</option><option value="CANCELLED">取消操作</option><option value="REJECTED">误检</option></select></label>
 <label>技能卡槽<select id="slot"><option value="">未知槽位</option><option value="1">第一槽</option><option value="2">第二槽</option><option value="3">第三槽</option></select></label>
 <label>游戏剩余时间<input id="clock" placeholder="03:42.5"></label>
-<label>实际扣费<input id="actual" inputmode="decimal" placeholder="未知"></label>
+<label>技能费用（卡面或人工）<input id="actual" inputmode="decimal" placeholder="未知"></label>
 <label>视频定位秒<input id="pts" inputmode="decimal"></label>
 <label>战斗场次<select id="scene"></select></label>
 </div>
@@ -82,8 +85,8 @@ function matches(e,k){
  if(k==='rotation')return rotationOnly(e)
  if(k==='overlay')return rotationOnly(e)&&e.review_reason==='possible_panel_overlay'
  if(k==='other')return e.state==='UNCERTAIN'&&!rotationOnly(e)
- if(k==='time')return e.state==='CAST_CONFIRMED'&&!e.game_remaining_time
- if(k==='fee')return e.state==='CAST_CONFIRMED'&&e.estimated_actual_cost==null
+ if(k==='time')return e.state==='CAST_CONFIRMED'&&!e.axis_time
+ if(k==='fee')return e.state==='CAST_CONFIRMED'&&e.skill_cost==null
  return !k||e.state===k
 }
 function render(id){
@@ -91,13 +94,13 @@ function render(id){
  $('undo').disabled=!data.canUndo
  items=rows.filter(e=>matches(e,filter))
  text('info',data.battles+' 场战斗　'+data.events.length+' 条记录　已复核 '+data.events.filter(e=>e.reviewed||e.legacy_review).length+' 条')
- $('filters').replaceChildren(...Object.entries({'':'全部',...labels,other:'其他待复核',rotation:'仅轮换',overlay:'疑似遮挡',time:'缺时间',fee:'缺扣费'}).map(([k,n])=>{
+ $('filters').replaceChildren(...Object.entries({'':'全部',...labels,other:'其他待复核',rotation:'仅轮换',overlay:'疑似遮挡',time:'缺时间',fee:'费用待核'}).map(([k,n])=>{
  const b=document.createElement('button');b.textContent=n+' '+rows.filter(e=>matches(e,k)).length;b.setAttribute('aria-pressed',filter===k);b.className=filter===k?'active':'';b.onclick=()=>{if(allow()){filter=k;render()}};return b}))
  $('list').replaceChildren(...items.map((e,i)=>{
  const b=document.createElement('button');b.className='event';b.onclick=()=>move(i)
  const reviewed=e.reviewed||e.legacy_review
- for(const s of [e.game_remaining_time||'未知',e.skill_slot?'第 '+e.skill_slot+' 槽':'未知',e.estimated_actual_cost??'—',(reviewed?'✓ ':'')+labels[e.state]]){
- const el=document.createElement('span');el.textContent=s;if(!b.childElementCount){const sub=document.createElement('small');sub.textContent='视频 '+stamp(e.video_timestamp);el.append(sub)}if(s==='待复核')el.className='warn';if(String(s).startsWith('✓'))el.className='good';b.append(el)}
+ for(const s of [e.axis_time||'未知',e.skill_slot?'第 '+e.skill_slot+' 槽':'未知',e.skill_cost??'待核',(reviewed?'✓ ':'')+labels[e.state]]){
+ const el=document.createElement('span');el.textContent=s;if(!b.childElementCount){const sub=document.createElement('small');sub.textContent='视频 '+stamp(e.video_timestamp)+' · '+({observed:'实读',inferred:'推断',manually_corrected:'人工'}[e.axis_time_source]||'未知');el.append(sub)}if(s==='待复核')el.className='warn';if(String(s).startsWith('✓'))el.className='good';b.append(el)}
  return b}))
  show(Math.max(0,items.findIndex(e=>e.event_id===id)))
 }
@@ -113,14 +116,14 @@ function show(i,draft=null){
  $('clip').checked=false;$('clip').disabled=!e||!!draft||!data?.video
  $('pts').disabled=!e;$('scene').disabled=!draft
  $('note').value=e?.notes||'';$('result').value=e?.state||'UNCERTAIN'
- $('slot').value=e?.skill_slot??'';$('actual').value=e?.estimated_actual_cost??''
- $('clock').value=e?.game_remaining_time||'';$('pts').value=e?.video_timestamp??''
+ $('slot').value=e?.skill_slot??'';$('actual').value=e?.skill_cost??''
+ $('clock').value=e?.axis_time||'';$('pts').value=e?.video_timestamp??''
  $('scene').value=e?.battle_id||1
  if(!e){text('title','没有符合条件的事件');for(const n of ['facts','signals','time'])text(n,'');return}
  if(draft){v.pause();text('title','补录释放');text('time','');text('facts','请核对视频秒数和场次');text('signals','');return}
  for(const b of $('list').children)b.classList.remove('current')
  const b=$('list').children[i];b.classList.add('current');if(b.offsetTop<$('list').scrollTop+$('list').offsetTop||b.offsetTop+b.offsetHeight>$('list').scrollTop+$('list').offsetTop+$('list').clientHeight)$('list').scrollTop=b.offsetTop-$('list').offsetTop
- text('title','第 '+e.battle_id+' 场　事件 #'+e.event_id);text('time',(e.game_remaining_time||'未知')+' · '+({observed:'实读',inferred:'推断',manually_corrected:'人工',unknown:'未知'}[e.time_source]||'未知'))
+ text('title','第 '+e.battle_id+' 场　事件 #'+e.event_id);text('time',(e.axis_time||'未知')+' · '+({observed:'实读',inferred:'推断',manually_corrected:'人工',unknown:'未知'}[e.axis_time_source]||'未知'))
  text('facts','视频 '+e.video_timestamp.toFixed(3)+' s　实际费用 '+(e.cost_before??'?')+' → '+(e.cost_after??'?')+'　净下降 '+(e.observed_net_drop??'?')+'　'+(e.cost_source==='manually_corrected'?'人工扣费 ':'估计扣费 ')+(e.estimated_actual_cost??'?')+'　卡面标价 '+(e.displayed_skill_cost??'?'))
  const raw=e.initial_prediction
  const changed=raw&&Object.keys(raw).some(k=>(raw[k]??null)!==(e[k]??null))
@@ -189,8 +192,8 @@ $('save').onclick=()=>{
  const body={id:current.event_id,state:$('result').value,skill_slot:+$('slot').value||null,notes:$('note').value}
  if(!body.id)body.battle_id=+$('scene').value
  if(!body.id||$('pts').value!==String(current.video_timestamp))body.video_timestamp=$('pts').value
- if($('actual').value!==String(current.estimated_actual_cost??''))body.actual=$('actual').value
- if($('clock').value!==(current.game_remaining_time||''))body.clock=$('clock').value.trim()
+ if($('actual').value!==String(current.skill_cost??''))body.actual=$('actual').value
+ if($('clock').value!==(current.axis_time||''))body.clock=$('clock').value.trim()
  edit(body)
 }
 $('remove').onclick=()=>{if(current?.event_id&&allow())edit({id:current.event_id,delete:true})}
@@ -198,7 +201,68 @@ $('undo').onclick=()=>{if(allow())edit({undo:true})}
 $('prev').onclick=()=>move(items.indexOf(current)-1);$('next').onclick=()=>move(items.indexOf(current)+1)
 $('jump').onclick=()=>seek(current.video_timestamp);$('before').onclick=()=>seek(v.currentTime-.1);$('after').onclick=()=>seek(v.currentTime+.1)
 $('play').onclick=()=>{if(!v.hidden){seek(current.video_timestamp-1);v.play()}}
-document.onkeydown=e=>{if(['INPUT','SELECT','VIDEO','TEXTAREA'].includes(e.target.tagName)||$('zoom').open)return;if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();$(e.key==='ArrowUp'?'prev':'next').click()}}
+const sourceParams=()=>({url:$('url').value,proxy:$('proxy').value})
+for(const id of ['url','proxy'])$(id).oninput=()=>$('fetchMovie').disabled=true
+$('preview').onclick=async()=>{
+ $('fetchMovie').disabled=true;text('infoWeb','正在解析…')
+ try{
+  const args=sourceParams(),d=await api('preview',args)
+  if(JSON.stringify(args)!==JSON.stringify(sourceParams()))return
+  text('infoWeb',d.title+' · '+(d.duration??'?')+' 秒')
+  $('quality').replaceChildren(...d.formats.map(([_,id,label])=>new Option(label,id)))
+  $('fetchMovie').disabled=false
+ }catch(e){text('infoWeb','解析失败，请检查链接、访问权限或代理。'+e.message)}
+}
+$('fetchMovie').onclick=async()=>{
+ if(!allow())return
+ await api('download',{...sourceParams(),format:$('quality').value,auto:$('autoDelete').checked})
+ clearTimeout(poll);await refresh()
+}
+async function space(clear){
+ if(clear){
+  if(!confirm('清除所有下载缓存？已下载的视频将不能回放，本地原片不受影响。'))return
+  v.pause();v.removeAttribute('src');v.load()
+ }
+ text('infoWeb','下载缓存 '+((await api('cache',{clear}))/1048576).toFixed(1)+' MiB')
+}
+$('space').onclick=()=>space(false);$('purge').onclick=()=>space(true)
+let lastPTS=0, holdUntil=0, highlighted=null
+function crossed(rows,from,to){
+ return rows.filter(e=>e.video_timestamp>from&&e.video_timestamp<=to&&!['REJECTED','CANCELLED'].includes(e.state))
+ .sort((a,b)=>a.video_timestamp-b.video_timestamp)[0]
+}
+function syncPlayer(){
+ if(v.seeking)return
+ const t=v.currentTime
+ const hit=$('autostop').checked&&!v.paused&&crossed(items,lastPTS,t)
+ lastPTS=t
+ if(hit){v.pause();lastPTS=hit.video_timestamp;v.currentTime=lastPTS}
+ let row=null
+ for(const e of items)if(e.video_timestamp<=lastPTS&&(!row||row.video_timestamp<e.video_timestamp))row=e
+ const el=row?$('list').children[items.indexOf(row)]:null
+ if(el!==highlighted){
+   highlighted?.classList.remove('playing');highlighted=el;el?.classList.add('playing')
+ }
+ if(el&&!dirty&&!busy&&Date.now()>holdUntil&&!$('editor').contains(document.activeElement)){
+   const list=$('list'),r=el.getBoundingClientRect(),box=list.getBoundingClientRect()
+   if(r.top<box.top||r.bottom>box.bottom)list.scrollTop+=r.top-box.top-list.clientHeight/3
+ }
+}
+for(const name of ['wheel','pointerdown','touchstart','keydown'])$('list').addEventListener(name,()=>holdUntil=Date.now()+5000)
+v.onseeked=()=>{lastPTS=v.currentTime;syncPlayer()}
+v.ontimeupdate=syncPlayer
+v.onplay=()=>{lastPTS=v.currentTime;requestAnimationFrame(function tick(){if(!v.paused){syncPlayer();requestAnimationFrame(tick)}})}
+$('rate').onchange=()=>v.playbackRate=+$('rate').value
+$('autostop').onchange=()=>lastPTS=v.currentTime
+document.onkeydown=e=>{
+ if(e.isComposing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('zoom').open)return
+ if(e.key==='Enter'&&$('editor').contains(e.target)&&!e.shiftKey&&e.target.tagName!=='BUTTON'){
+   e.preventDefault();$('save').click();return
+ }
+ if(e.target.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+ if(e.code==='Space'&&!v.hidden){e.preventDefault();if(v.paused)v.play();else v.pause();return}
+ if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();$(e.key==='ArrowUp'?'prev':'next').click()}
+}
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}}
 for(const n of ['prev','next','save','result','note','jump','before','after','play'])$(n).disabled=true
 $('add').disabled=$('undo').disabled=true;show(0);refresh(true)

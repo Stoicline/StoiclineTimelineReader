@@ -1,0 +1,42 @@
+name: Desktop integration
+on:
+  push:
+    branches: [tlreader-dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: node tests/player.cjs
+      - if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File .\packaging\build-windows.ps1
+      - if: runner.os == 'macOS'
+        run: |
+          set -eu
+          export STOIC_DIST="$RUNNER_TEMP/build"
+          python -m venv "$RUNNER_TEMP/env"
+          source "$RUNNER_TEMP/env/bin/activate"
+          python -m pip install -r packaging/requirements.txt
+          python -m unittest discover
+          python packaging/build.py
+          bash packaging/release-mac.sh
+          python packaging/smoke.py "$STOIC_DIST/dist/StoiclineTimelineReader.app/Contents/MacOS/StoiclineTimelineReader"
+          mkdir release
+          cp "$STOIC_DIST"/*.zip release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Stoic-TLReader-${{ runner.os }}
+          path: release/
+          retention-days: 7

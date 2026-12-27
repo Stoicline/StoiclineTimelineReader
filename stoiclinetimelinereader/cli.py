@@ -13,7 +13,7 @@ from .detector import analyze
 
 def main():
     cv.setNumThreads(1)
-    p=argparse.ArgumentParser(description='StoiclineTimelineReader · 离线战斗视频分析')
+    p=argparse.ArgumentParser(description='Stoic TLReader · 离线战斗视频分析')
     subs=p.add_subparsers(dest='action',required=True)
     metrics=subs.add_parser('evaluate',help='读出率及独立人工标注评估')
     metrics.add_argument('directory')

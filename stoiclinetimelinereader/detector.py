@@ -195,7 +195,13 @@ def scan(video,ev,trace,log,start,end,hz,manual,observer,window,drop,change,burs
         if observer is not None:
             observer.on_sample(stats['battles'] if active else 0,a,f)
         observation={k:v for k,v in f.items() if k not in ('state','lifecycle','refills')}
+        if f['visible'] and f['source']=='raid' and f['regions']['cost']['located'] and hud.due('capacity',.35):
+            from .rail_slots import measure
+            observation['rail_geometry']=measure(a,f['boxes']['cost'])
         observation['card_digits']=[0 if z>.86 else None for z,_ in f.get('markers',([(0,0)]*3,False))[0]]
+        if f['visible'] and f['source']=='raid' and f['regions']['cards']['located']:
+            from .prices import read as read_prices
+            observation['prices']=read_prices(a,f['boxes']['cards'])
         observation['refills']=f.get('refills',[])
         observation['interface']='panel' if f['scene']['pause'] else 'combat' if f['visible'] else 'unknown'
         observation['occluded']=[k for k,r in f['regions'].items() if not r['located']]

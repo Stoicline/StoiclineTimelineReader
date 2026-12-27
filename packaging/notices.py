@@ -4,7 +4,7 @@ from pathlib import Path
 import sys,shutil
 out=Path(sys.argv[1])
 out.mkdir(parents=True,exist_ok=True)
-for dep in ('pywebview','pyinstaller','av','opencv-python','numpy','bottle','proxy_tools',
+for dep in ('yt-dlp','pywebview','pyinstaller','av','opencv-python','numpy','bottle','proxy_tools',
             'typing_extensions','pyobjc-core','pyobjc-framework-Cocoa','pyobjc-framework-WebKit',
             'pyobjc-framework-Quartz','pyobjc-framework-security','pyobjc-framework-UniformTypeIdentifiers',
             'pythonnet','clr_loader','cffi','pycparser'):

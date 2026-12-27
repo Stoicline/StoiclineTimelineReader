@@ -4,8 +4,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import sys
 
 root = Path(__file__).resolve().parents[1]
-files = ['desktop.py', 'review.py', 'revisions.py', 'feedback.py', 'pyproject.toml',
-         'docs/beta1.md', 'ui/review.html', 'tests/__init__.py', 'tests/fixture.py',
+files = ['online.py', 'desktop.py', 'review.py', 'revisions.py', 'feedback.py', 'pyproject.toml',
+         'docs/beta1.md', 'ui/review.html', 'tests/__init__.py', 'tests/fixture.py', 'tests/player.cjs',
          'tests/rebound_samples.json']
 for pattern in ('stoiclinetimelinereader/*.py', 'stoiclinetimelinereader/*.npz', 'configs/*.json', 'configs/*.csv',
                 'tests/test_*.py', 'packaging/*.py', 'packaging/*.ps1', 'packaging/*.sh',

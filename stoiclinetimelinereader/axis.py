@@ -93,6 +93,9 @@ def project(root,events,stats,*,clock_path=None):
     pending=deque(ordered)
     manual=[(e['battle_id'],e['video_timestamp'],seconds(e['game_remaining_time'])) for e in ordered
             if e.get('time_source')=='manually_corrected' and e.get('game_remaining_time')]
+    geometry=deque(maxlen=30)
+    prices=deque(maxlen=360)
+    previous={}
     history=deque(maxlen=360)
     def resolve(e):
         t=e['video_timestamp']
@@ -117,6 +120,16 @@ def project(root,events,stats,*,clock_path=None):
             and ('drop' in other['detection_evidence'] or other.get('reviewed'))
             and not (other.get('cost_source')=='manually_corrected' and other.get('estimated_actual_cost')==0))
         cost(e,[(u,c,bad) for u,_,c,bad,_,_ in local],shared)
+        from .prices import before
+        caps=[v for u,b,v in geometry if b==battle and abs(u-t)<=1.5]
+        e['rail_capacity']=caps[0] if len(caps)>=2 and len(set(caps))==1 else None
+        slot=e.get('skill_slot')
+        pair=battle,slot
+        price=before(prices,t,battle,slot,previous.get(pair,-1))
+        if price is not None and e.get('displayed_skill_cost') is None:
+            e['displayed_skill_cost']=price
+        if e['state']=='CAST_CONFIRMED':
+            previous[pair]=t
         if e.get('manual_clock') or e.get('time_source')=='manually_corrected' or not local:
             return
         if e.get('observed_clock'):
@@ -157,6 +170,10 @@ def project(root,events,stats,*,clock_path=None):
                     raise ValueError('时间观测与视频采样点不一致')
                 stop=not f['visible'] or f['scene']['pause'] or (last is not None and u-last>.5)
                 bad=stop or bool((f.get('cost_observation') or {}).get('conflict'))
+                if f.get('rail_geometry') and not stop:
+                    geometry.append((u,bisect_right(starts,u),f['rail_geometry']['capacity']))
+                prices.append((u,bisect_right(starts,u),f.get('prices',[None]*3),
+                               [1,2,3] if stop else (f.get('rotations') or [])+(f.get('refills') or [])))
                 history.append((u,bisect_right(starts,u),f['cost'],bad,stop,
                                 q['clock'] if q['source']=='observed' else None))
                 last=u
@@ -164,6 +181,14 @@ def project(root,events,stats,*,clock_path=None):
                     resolve(pending.popleft())
     for e in pending:
         resolve(e)
+    for e in events:
+        human=e.get('cost_source')=='manually_corrected'
+        e['skill_cost']=e.get('estimated_actual_cost') if human else e.get('displayed_skill_cost')
+        e['skill_cost_source']='manual' if human else 'badge' if e['skill_cost'] is not None else 'unknown'
+        e['cost_review_required']=e['skill_cost'] is None
+        raw=e.get('game_remaining_time')
+        e['axis_time']=(e.get('observed_clock') or raw.split('.')[0]) if raw and e.get('time_source')=='inferred' else raw
+        e['axis_time_source']='observed' if e.get('observed_clock') and e.get('time_source')=='inferred' else e.get('time_source')
     return sorted(events,key=order)
 
 
@@ -174,17 +199,20 @@ FIELDS=('battle_id game_remaining_time time_source skill_slot estimated_actual_c
         'cost_before_timestamp cost_after_timestamp cost_change_timestamp animation_timestamp game_time_score observed_clock observed_clock_score inference_method').split()
 
 
+FIELDS = ['battle_id','axis_time','axis_time_source','skill_slot','skill_cost','skill_cost_source',
+          'cost_review_required','rail_capacity'] + [k for k in FIELDS if k not in ('battle_id','skill_slot')]
+
 def render(events,summary):
     buf=io.StringIO(newline='')
     writer=csv.writer(buf)
     writer.writerow(FIELDS)
-    md=['# StoiclineTimelineReader · 技能轴','',summary.get('analysis_status','unknown')+' '+' '.join(summary.get('diagnostics',[])),
+    md=['# Stoic TLReader · 技能轴','',summary.get('analysis_status','unknown')+' '+' '.join(summary.get('diagnostics',[])),
         '未知时间列在本场末尾。评分为启发式。净下降为前后观测差，估算扣费另列。','']
     if not summary.get('observable',True):
         md.append('**全段不可观测，无法判断技能释放。**')
     if summary.get('unobservable'):
         md.append('不可观测区间（视频秒） '+str(summary['unobservable']))
-    md+=['','|场次|游戏剩余|来源|槽位|实际扣费（估计或人工）|净下降|前→后|标价|状态|视频秒|备注|证据|',
+    md+=['','|场次|游戏剩余|来源|槽位|技能费用（卡面或人工）|净下降|前→后|标价|状态|视频秒|备注|证据|',
          '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for e in sorted(events,key=order):
         def val(k):
@@ -195,7 +223,7 @@ def render(events,summary):
             row[FIELDS.index('notes')]="'"+note
         writer.writerow(row)
         links=' '.join(f'[{i}]({p})' for i,p in enumerate(e.get('screenshot_paths',[]),1))
-        md.append('|'.join(['',*[val(k) for k in FIELDS[:6]],val('cost_before')+'→'+val('cost_after'),
+        md.append('|'.join(['',*[val(k) for k in ('battle_id','axis_time','axis_time_source','skill_slot','skill_cost','observed_net_drop')],val('cost_before')+'→'+val('cost_after'),
                             val('displayed_skill_cost'),val('state'),val('video_timestamp'),
                             note.replace('|','／').replace('\n',' '),links,'']))
     return {'axis.csv':buf.getvalue().encode('utf-8-sig'),'axis.md':('\n'.join(md)+'\n').encode()}

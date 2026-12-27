@@ -1,4 +1,4 @@
-StoiclineTimelineReader V1.6 Beta 1  |  本地测试版
+Stoic TLReader V1.6 Beta 1  |  本地测试版
 
 1  解压后再启动
 Mac 请使用 Apple 芯片机型，双击 StoiclineTimelineReader.app。当前为本地临时签名，未经过 Apple 公证，下载后系统可能拦截。遇到拦截请记录提示并联系发布者。

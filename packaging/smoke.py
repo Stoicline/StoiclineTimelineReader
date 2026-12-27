@@ -13,6 +13,8 @@ import review
 from tests.fixture import make
 
 exe=Path(sys.argv[1]).resolve(strict=True)
+subprocess.run([str(exe),'--check-online'],timeout=60,check=True)
+print('Frozen yt-dlp extractors ready',flush=True)
 with tempfile.TemporaryDirectory(dir=root) as d:
     base=Path(d)
     movie=base/'中文 含空格'/('A'*78)/('B'*74)/'样本 视频.mp4'

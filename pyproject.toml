@@ -15,4 +15,7 @@ stoiclinetimelinereader = "stoiclinetimelinereader.cli:main"
 packages = ["stoiclinetimelinereader"]
 
 [tool.setuptools.package-data]
-stoiclinetimelinereader = ["glyphs.npz","text.npz","numbers.npz","markers.npz"]
+stoiclinetimelinereader = ["glyphs.npz","text.npz","numbers.npz","markers.npz","prices.npz"]
+
+[project.optional-dependencies]
+online = ["yt-dlp==2026.12.12"]
