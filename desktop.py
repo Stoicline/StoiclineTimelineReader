@@ -70,7 +70,7 @@ def worker():
     try:
         print('[worker] started', file=sys.stderr, flush=True)
 
-                import faulthandler
+        import faulthandler
 
         faulthandler.enable(file=sys.stderr)
         faulthandler.dump_traceback_later(
