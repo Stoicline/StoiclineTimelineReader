@@ -35,7 +35,7 @@ jobs:
           app=$(find "$RUNNER_TEMP/check" -name StoiclineTimelineReader.app -type d | head -1)
           codesign --verify --deep --strict "$app"
           exe="$app/Contents/MacOS/StoiclineTimelineReader"
-          lipo -verify_arch arm64 "$exe"
+          lipo "$exe" -verify_arch arm64
           python packaging/smoke.py "$exe"
           shasum -a 256 release/*.zip
       - uses: actions/upload-artifact@v4
