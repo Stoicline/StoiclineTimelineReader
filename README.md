@@ -1,5 +1,6 @@
 # StoiclineTimelineReader
 
+[下载 V1.6 Beta 1 玩家版和校验值](https://github.com/Stoicline/StoiclineTimelineReader/releases/tag/v1.6.0-beta.1) · Windows x64 与 macOS ARM64
 《蔚蓝档案》总力战和大决战录像的离线技能轴提取与人工复核工具。当前为 V1.6 Beta 1 开发源码。
 
 从本地录像识别技能释放、卡槽、游戏倒计时与费用，支持视频回放、手动修正、补录、撤销、导出 CSV、Markdown 和 JSON。估计扣费与卡牌标价分开记录。自动识别可能漏检或误判，请核对待复核事件。
