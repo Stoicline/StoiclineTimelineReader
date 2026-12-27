@@ -10,7 +10,7 @@ os.environ['PYINSTALLER_CONFIG_DIR']=str(work/'cache')
 mac=sys.platform=='darwin'
 assert (mac and platform.machine()=='arm64') or (sys.platform=='win32' and platform.machine().lower() in ('amd64','x86_64'))
 args=['--name','StoiclineTimelineReader','--onedir',
-      '--windowed' if mac else '--console',
+      '--windowed',
       '--noconfirm','--noupx',
       '--distpath',str(out/'dist'),'--workpath',str(work/'obj'),'--specpath',str(work),
       '--add-data',str(root/'ui/review.html')+':ui','--collect-submodules','stoiclinetimelinereader',

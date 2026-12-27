@@ -29,7 +29,9 @@ Run-BuildPython packaging/notices.py "$dist\Notices"
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip=Join-Path $out 'StoiclineTimelineReader-V1.6-Beta1-Windows-x64.zip'
 [IO.Compression.ZipFile]::CreateFromDirectory($dist,$zip,[IO.Compression.CompressionLevel]::Optimal,$true)
-Get-FileHash -Algorithm SHA256 $zip
+$hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+Write-Host "SHA256 $hash  $(Split-Path $zip -Leaf)"
+
 foreach ($sub in @('builder','build','temp')) {
     $item = Join-Path $out $sub
     if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }

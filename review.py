@@ -120,7 +120,7 @@ def analyze(path,key):
             with lock:
                 if job.get('cancel') or shutdown:
                     return
-                active=subprocess.Popen(cmd,cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,
+                active=subprocess.Popen(cmd,cwd=ROOT,stdin=(subprocess.DEVNULL if os.name=='nt' else subprocess.PIPE),stdout=subprocess.DEVNULL,
                           stderr=subprocess.PIPE,text=True,encoding='utf8',errors='replace',
                           creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             with active as process:

@@ -6,108 +6,47 @@ from pathlib import Path
 
 
 
-def worker():
-    import traceback
-
-    # 优先使用 Python 已初始化的标准流。
-    if sys.stdin is None or sys.stderr is None:
-        if os.name == 'nt':
-            import ctypes
-            import msvcrt
-
-            kernel32 = ctypes.WinDLL(
-                'kernel32', use_last_error=True
-            )
-            get_handle = kernel32.GetStdHandle
-            get_handle.argtypes = [ctypes.c_uint32]
-            get_handle.restype = ctypes.c_void_p
-
-            def open_stream(number, flags, mode):
-                handle = get_handle(number & 0xffffffff)
-                if handle in (
-                    None, 0, ctypes.c_void_p(-1).value
-                ):
-                    raise OSError('Invalid standard handle')
-
-                fd = msvcrt.open_osfhandle(handle, flags)
-                return os.fdopen(
-                    fd, mode,
-                    encoding='utf8',
-                    buffering=1
-                )
-
-            if sys.stdin is None:
-                sys.stdin = open_stream(
-                    -10, os.O_RDONLY | os.O_BINARY, 'r'
-                )
-
-            if sys.stderr is None:
-                sys.stderr = open_stream(
-                    -12, os.O_WRONLY | os.O_BINARY, 'w'
-                )
-
-    if sys.stderr is None or sys.stdin is None:
-        return 1
-
-    sys.stderr.reconfigure(
-        encoding='utf8',
-        errors='replace',
-        line_buffering=True
-    )
-    sys.stdout = open(os.devnull, 'w')
-
-    def watch_parent():
+def watch_parent():
+    if os.name == 'nt':
+        # Avoid a blocking CRT read on fd 0 while native extensions load.
+        import _winapi
+        parent = _winapi.OpenProcess(0x00100000, False, os.getppid())  # SYNCHRONIZE
         try:
-            os.read(sys.stdin.fileno(), 1)
+            _winapi.WaitForSingleObject(parent, _winapi.INFINITE)
+        finally:
+            _winapi.CloseHandle(parent)
+    else:
+        os.read(0, 1)
+
+
+def worker():
+    if sys.stderr is None and os.name == 'nt':
+        # Windowed PyInstaller leaves Python streams unset. Own only a duplicate.
+        import _winapi
+        import msvcrt
+        handle = _winapi.GetStdHandle(-12)
+        proc = _winapi.GetCurrentProcess()
+        copy = _winapi.DuplicateHandle(proc, handle, proc, 0, False, 2)
+        fd = msvcrt.open_osfhandle(copy, os.O_WRONLY | os.O_BINARY)
+        sys.stderr = os.fdopen(fd, 'w', encoding='utf8', buffering=1)
+    elif sys.stderr is None:
+        sys.stderr = os.fdopen(2, 'w', encoding='utf8', buffering=1, closefd=False)
+    else:
+        sys.stderr.reconfigure(encoding='utf8', errors='replace', line_buffering=True)
+
+    def monitor():
+        try:
+            watch_parent()
         finally:
             os._exit(130)
 
-    threading.Thread(
-        target=watch_parent,
-        daemon=True
-    ).start()
-
-    try:
-        print('[worker] started', file=sys.stderr, flush=True)
-
-        import faulthandler
-
-        faulthandler.enable(file=sys.stderr)
-        faulthandler.dump_traceback_later(
-            15, repeat=False, file=sys.stderr
-        )
-
-        try:
-            print('[worker] importing CLI', file=sys.stderr, flush=True)
-
-            from stoiclinetimelinereader.cli import main
-
-            print('[worker] CLI imported', file=sys.stderr, flush=True)
-
-            sys.argv.pop(1)
-
-            print('[worker] entering main', file=sys.stderr, flush=True)
-
-            result = main()
-
-            print('[worker] main returned', file=sys.stderr, flush=True)
-        finally:
-            faulthandler.cancel_dump_traceback_later()
-
-        print(
-            '[worker] finished',
-            file=sys.stderr,
-            flush=True
-        )
-        return result
-
-    except Exception:
-        traceback.print_exc(file=sys.stderr)
-        return 1
-
-    finally:
-        sys.stderr.flush()
-
+    threading.Thread(target=monitor, daemon=True).start()
+    from stoiclinetimelinereader.cli import main
+    sys.argv.pop(1)
+    with open(os.devnull, 'w') as sink:
+        from contextlib import redirect_stdout
+        with redirect_stdout(sink):
+            return main()
 
 
 def acquire(directory):
