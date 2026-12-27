@@ -32,6 +32,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: StoiclineTimelineReader-Windows-x64
-          path: ${{ github.workspace }}/../StoicBuild-*/*.zip
+          path: release/
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7

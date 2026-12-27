@@ -32,6 +32,15 @@ $zip=Join-Path $out 'StoiclineTimelineReader-V1.6-Beta1-Windows-x64.zip'
 $hash = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
 Write-Host "SHA256 $hash  $(Split-Path $zip -Leaf)"
 
+if ($env:GITHUB_ACTIONS -eq 'true') {
+    $stage = Join-Path $env:GITHUB_WORKSPACE 'release'
+    New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+    Copy-Item -LiteralPath $zip -Destination $stage
+    "$hash  $(Split-Path $zip -Leaf)" | Set-Content -Encoding ascii -Path (Join-Path $stage 'SHA256SUMS')
+    if ((Get-FileHash -Algorithm SHA256 (Join-Path $stage (Split-Path $zip -Leaf))).Hash -ne $hash) {
+        throw 'Staged archive checksum mismatch'
+    }
+}
 foreach ($sub in @('builder','build','temp')) {
     $item = Join-Path $out $sub
     if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
