@@ -121,8 +121,9 @@ def project(root,events,stats,*,clock_path=None):
             and not (other.get('cost_source')=='manually_corrected' and other.get('estimated_actual_cost')==0))
         cost(e,[(u,c,bad) for u,_,c,bad,_,_ in local],shared)
         from .prices import before
-        caps=[v for u,b,v in geometry if b==battle and abs(u-t)<=1.5]
-        e['rail_capacity']=caps[0] if len(caps)>=2 and len(set(caps))==1 else None
+        from .rail_slots import consensus
+        e['rail_capacity']=consensus(geometry,t,battle)
+        e['rail_capacity_source']='inferred' if e['rail_capacity'] is not None else 'unknown'
         slot=e.get('skill_slot')
         pair=battle,slot
         price=before(prices,t,battle,slot,previous.get(pair,-1))

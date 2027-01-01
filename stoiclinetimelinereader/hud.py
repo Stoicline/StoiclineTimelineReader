@@ -87,7 +87,7 @@ class HUD:
         self.next_search[key]=self.t+interval
         return True
 
-    def observe(self,a,t=None):
+    def observe(self,a,t=None,*,side_padded=False):
         self.t=self.t+.1 if t is None else t
         b=self.boxes.copy()
         found={}
@@ -130,6 +130,12 @@ class HUD:
                 self.spans.append(ratio)
             scale=max(1.,float(np.median(self.spans))) if self.spans else 1.
             reading=signed.read(bar,digit,scale)
+            if side_padded and not self.manual and reading['bar'] is None and support>=.8:
+                # Reprojection can leave a few dark pixels before the cyan
+                # run. Retry locally without moving the stored HUD anchor.
+                retry=signed.offset_read(bar,digit,scale)
+                if retry is not None:
+                    reading=retry
             reading.update(number_score=quality,width_ratio=scale)
             if (reading['bar']==10 and scale==1):
                 reading['extension']=signed.extended(a,b['cost'])

@@ -63,3 +63,33 @@ class Budget(unittest.TestCase):
         self.assertIsNone(split_rail(a))
         a[37:46,400:500:2]=220
         self.assertIsNotNone(split_rail(a))
+
+
+class Alignment(unittest.TestCase):
+    def test_refine_requires_digits_and_rechecks_cached_position(self):
+        from unittest.mock import patch
+        import numpy as np
+        from stoiclinetimelinereader.clock_support import Support,ZERO
+        gray=np.zeros((60,160),np.uint8)
+        gray[13:26,34:43]=ZERO
+        tracker=Support()
+        f={}
+        with patch('stoiclinetimelinereader.clock_support.read_candidate',return_value=('02:05.300',.9)):
+            tracker.refine(gray,(29,10,110,29),f)
+        self.assertEqual(f['clock_support']['text'],'02:05.300')
+        blank={}
+        tracker.refine(gray*0,(29,10,110,29),blank)
+        self.assertNotIn('clock_support',blank)
+
+    def test_no_decimal_consensus(self):
+        from unittest.mock import patch
+        from stoiclinetimelinereader.clock_support import verify_digits
+        import numpy as np
+        hit=dict(text='01:23.876',box=(4,4,86,23))
+        with patch('stoiclinetimelinereader.clock_support.read_candidate',
+                   side_effect=[('01:23.866',.90),('01:23.876',.91)]*5):
+            verify_digits(np.zeros((30,100),np.uint8),hit)
+        self.assertTrue(hit['seconds_only'])
+        seq=frames(['01:24.066','01:23.966','01:23.876','01:23.766'])
+        seq[2]['clock_support']=dict(hit,score=.90)
+        self.assertEqual(list(timeline(seq,[0]))[2]['clock'],'01:23')

@@ -100,7 +100,8 @@ def timeline(frames,starts):
                 if coherent and decimal_witness and p['clock'] and abs(valid(p['clock'])-v)>3:
                     p.update(rejected=True,rejected_clock=p['clock'],clock=None)
                 if coherent and (not p['clock'] or int(v)==valid(p['clock'])):
-                    p.update(clock=hit['text'],source='observed',score=hit['score'],basis='temporal_glyphs')
+                    text=hit['text'][:5] if hit.get('seconds_only') else hit['text']
+                    p.update(clock=text,source='observed',score=hit['score'],basis='temporal_glyphs')
         past.append(p)
         return {k:v for k,v in p.items() if not k.startswith('_')}
 

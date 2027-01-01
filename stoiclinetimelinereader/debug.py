@@ -1,4 +1,5 @@
 """Opt-in sparse diagnostic images plus per-sample CSV."""
+from .video import oriented
 import csv
 import json
 import cv2 as cv
@@ -43,7 +44,7 @@ class Debug:
                 x,y,r,b=rect
                 cv.rectangle(overlay,(x,y),(r,b),(0,255,255),1)
                 cv.putText(overlay,name,(x,max(y-2,12)),0,.4,(0,255,255),1)
-            images={'raw':raw.to_ndarray(format='bgr24'),'boxes':overlay}
+            images={'raw':oriented(raw.to_ndarray(format='bgr24'),raw),'boxes':overlay}
             images.update({k:crop(a,f['boxes'][k]) for k in ('cards','timer','cost')})
             for name,img in images.items():
                 (root/(stem+'-'+name+'.jpg')).write_bytes(cv.imencode('.jpg',img)[1].tobytes())

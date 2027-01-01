@@ -125,3 +125,28 @@ def calibrate_pair(event,reading):
     before=reading['value']
     corrected=(24*after-reading['offset'])/pitch
     event.update(cost_before=before,cost_after=round(corrected,3))
+
+
+def offset_read(bar,digit,scale):
+    """Recover a clipped leading edge without treating a remote blue spot as fill."""
+    if digit is not None and digit<0:
+        return None
+    h,w=bar.shape[:2]
+    if w<100 or h<5:
+        return None
+    margin=round(w*.025)
+    b,g,r=bar[h//3:h-h//3,:margin+5].mean(0).T
+    cyan=(b>160)&(g>110)&(b>r*1.5)&(g>r*1.25)
+    starts=np.flatnonzero(cyan)
+    if not len(starts):
+        return None
+    i=int(starts[0])
+    if not 0<i<=margin or not cyan[i:i+5].all():
+        return None
+    # Preserve cell pitch. Never extrapolate a full meter from the cut end.
+    aligned=cv.copyMakeBorder(bar[:,i:],0,0,0,i,cv.BORDER_REPLICATE)
+    result=read(aligned,digit,scale)
+    if result['conflict'] or result['bar'] is None or not .5<result['bar']<9:
+        return None
+    result['offset_pixels']=i
+    return result

@@ -4,6 +4,19 @@ import cv2 as cv
 from pathlib import Path
 
 
+def turns(frame):
+    angle=getattr(frame,'rotation',0) or 0
+    return int(angle//90)%4 if angle%90==0 else 0
+
+
+def oriented(image,frame):
+    # PyAV reports counterclockwise display rotation. Keep native luma
+    # as a view so a small clock crop never copies the full source plane.
+    import numpy as np
+    k=turns(frame)
+    return np.rot90(image,k) if k else image
+
+
 class Video:
     def __init__(self, path):
         self.path = str(path)
@@ -53,11 +66,15 @@ class Video:
                 due=t+1/burst[1]
             else:
                 due += (int(max(0,t-due)*hz+1e-6)+1)/hz
-            w = f.width if full else min(960,f.width)
-            if getattr(self,'debug',False):
-                self.raw=f
-            yield round(t,6), f.reformat(width=w,height=round(w*f.height/f.width),
-                                         format='bgr24').to_ndarray()
+            swap=turns(f)%2
+            width,height=(f.height,f.width) if swap else (f.width,f.height)
+            self.info.update(width=width,height=height,rotation=turns(f)*90,
+                             encoded_width=f.width,encoded_height=f.height)
+            w=width if full else min(960,width)
+            h=max(1,round(w*height/width))
+            pixels=f.reformat(width=h if swap else w,height=w if swap else h,
+                              format='bgr24').to_ndarray()
+            yield round(t,6), oriented(pixels,f).copy() if turns(f) else pixels
 
 
 def extract(path, t, dest):

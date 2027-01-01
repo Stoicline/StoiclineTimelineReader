@@ -101,7 +101,9 @@ def scan(video,ev,trace,log,start,end,hz,manual,observer,window,drop,change,burs
             progress=int(t)//10
             print(f"视频 {t:.2f} / {end or video.info['duration'] or '?'} 秒 · 事件 {len(events)}",file=sys.stderr)
         stats['samples']+=1
-        f,hand=hud.observe(a,t)
+        left,_,right,_=mapping.content
+        padded=min(left,mapping.decoded[0]-right)>.04*mapping.decoded[0]
+        f,hand=hud.observe(a,t,side_padded=padded)
         profiles.add(f["source"])
         f['content_decoded']=mapping.content
         f['decoded_size']=mapping.decoded

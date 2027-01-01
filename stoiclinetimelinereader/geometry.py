@@ -82,6 +82,21 @@ def bounds(frame):
         return lo if lo>=2 else 0,hi if len(a)-hi>=2 else len(a)
     y,b=trim(gray)
     x,r=trim(gray[y:b].T)
+    if x==0 and r==w and w>=320:
+        # Coloured padding can survive black-bar detection. Require two
+        # sustained seams, quiet margins and textured gameplay on both sides.
+        a=gray[y:b:max(1,(b-y)//120)].astype(np.int16)
+        edges=(abs(a[:,2:]-a[:,:-2])>12).mean(0)
+        margin=w//20
+        def seam(e):
+            i=margin+int(e[margin:w//3].argmax())
+            outside=e[:i-3].mean()
+            inside=e[i+3:i+margin].mean()
+            if e[i]>.64 and outside<.03 and inside>max(.05,4*outside):
+                return i+1
+        left,right=seam(edges),seam(edges[::-1])
+        if left and right and abs(left-right)<.035*w and w-left-right>=b-y:
+            x,r=left,w-right
     return x,y,r,b
 
 
@@ -97,7 +112,19 @@ class Viewport:
             self.size=size
             self.current=(0,0,*size)
             self.history.clear()
-        self.history.append(bounds(frame))
+        candidate=bounds(frame)
+        l,t,r,b=self.current
+        w,h=size
+        if (min(l,w-r)>max(6,.04*w) and candidate[0]==0 and candidate[2]==w
+                and abs(candidate[1]-t)<=2 and abs(candidate[3]-b)<=2):
+            # A dim animation can hide the seam without changing either
+            # side panel. Recheck the old margins before switching layouts.
+            gray=cv.cvtColor(frame[t:b:max(1,(b-t)//96)],cv.COLOR_BGR2GRAY)
+            edges=(abs(gray[:,2:].astype(np.int16)-gray[:,:-2])>12).mean(0)
+            if (edges[:l-4].mean()<.03 and edges[r+3:].mean()<.03 and
+                    min(edges[l-5:l+4].max(),edges[r-5:r+4].max())>.16):
+                candidate=self.current
+        self.history.append(candidate)
         if len(self.history)>=3:
             votes=np.array(self.history)
             median=np.median(votes,axis=0).astype(int)

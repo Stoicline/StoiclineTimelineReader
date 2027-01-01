@@ -1,4 +1,5 @@
 """Fallback for small clocks. Anchor on the leading zero, mask overlays."""
+from .video import oriented
 import cv2 as cv
 import numpy as np
 from .raid import VARIANTS,IDS,unit
@@ -48,6 +49,7 @@ class Reader:
             return
         plane=frame.planes[0]
         a=np.frombuffer(plane,np.uint8).reshape(-1,plane.line_size)[:frame.height,:frame.width]
+        a=oriented(a,frame)
         box=tuple(map(round,f['regions']['timer']['raw_box']))
         matrix=glyph_matrix(a,box)
         self.glyphs=(f['t'],box,matrix)
